@@ -1,9 +1,11 @@
-import json, time, http.client, base64, struct, math, random
+import json, time, http.client, base64, struct, math, random, os, sys
 
-HOST, PORT = '192.168.1.78', 8819
-KEY = open('/dev/stdin').read().strip() if False else None
-import subprocess
-KEY = subprocess.run(['ssh', 'flip6-termux', 'cat ~/gpu-embed.key'], capture_output=True, text=True).stdout.strip()
+# env-driven, no deployment specifics:  HTP_EMBED_HOST / HTP_EMBED_PORT / HTP_EMBED_KEY
+HOST = os.environ.get('HTP_EMBED_HOST', '127.0.0.1')
+PORT = int(os.environ.get('HTP_EMBED_PORT', '8819'))
+KEY = os.environ.get('HTP_EMBED_KEY', '')
+if not KEY:
+    sys.exit('set HTP_EMBED_KEY (and optionally HTP_EMBED_HOST/PORT) first')
 H = {'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'}
 
 def req(conn, path, body=None):

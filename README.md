@@ -1,6 +1,11 @@
 # htp-embed
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 **OpenAI-compatible embedding server running on Qualcomm Hexagon NPU (HTP) — non-root, Termux-native, ~10 ms per query.**
+
+Multilingual by model: EmbeddingGemma-2 handles 中文 / English / mixed text in one index —
+the server itself is language-agnostic UTF-8 passthrough.
 
 `htp-embed` hosts a LiteRT-LM `.litertlm` embedding model (Google EmbeddingGemma, SM8650/HTP-v75
 pre-compiled) as a long-lived HTTP service on an Android device. It speaks the OpenAI
@@ -52,13 +57,20 @@ around that wall:
 Vectors from NPU and GPU builds of the same model are **not interchangeable** (quantization
 drift, cross-stack cos 0.76-0.96) — pick one backend per index and rebuild if you switch.
 
-## Requirements
+## Requirements & supported devices
 
-- Android arm64 device with a Snapdragon **8 Gen 3 / SM8650-class** SoC (Hexagon **v75**;
-  the QNN skel/stub pin the version — v73/v79 need their own stubs, see Roadmap)
-- [Termux](https://github.com/termux/termux-app) with `clang`, `make`
+- Android 12+ (verified on Android 16), arm64
 - The model file + the 10 Android libs — see [scripts/](scripts/), md5-pinned; nothing
   proprietary is redistributed in this repo
+
+| SoC | Hexagon | status |
+|---|---|---|
+| **Snapdragon 8 Gen 3** (SM8650, incl. "for Galaxy") | v75 | ✅ **verified** — built & benchmarked on Galaxy Z Flip 6; one model file works on every 8 Gen 3 device (S24, Xiaomi 14, OnePlus 12, iQOO 12 …) |
+| Snapdragon 8 Elite (SM8750) | v79 | ⚠️ swap in V79 stub/skel + SM8750-compiled model, no code change |
+| Snapdragon 8 Gen 2 (SM8550) | v73 | ⚠️ same, with V73 assets |
+| Exynos 2400 / MediaTek Dimensity / Google Tensor / SD 8 Gen 1 (v69) | — | ❌ no Hexagon fastRPC stack (or scarce model builds) |
+
+Details and the "what exactly to swap" recipe: [docs/supported-devices.md](docs/supported-devices.md).
 
 ## Quickstart (Termux)
 
@@ -114,10 +126,20 @@ on boot it comes back with `termux-services` enabled. A wake-lock is held while 
 ```
 src/npu_embedd.cc        the server (single file, ~600 lines C++17)
 include/litert-lm/c/     LiteRT-LM C API headers (Apache-2.0, from google-ai-edge/litert-lm)
-scripts/                 asset setup with md5 pins, example client
+scripts/                 asset setup with md5 pins, example client, secret audit
 packaging/               service manager + runit run script
 bench/                   latency/consistency benchmark used for the numbers above
-docs/                    unsigned-PD write-up, benchmarks vs GPU, limits
+docs/                    unsigned-PD write-up, benchmarks, supported devices
+```
+
+## Security
+
+No credentials, endpoints, or deployment specifics live in this repository — `scripts/audit-secrets.sh`
+scans every tracked file (credential patterns, unpinned hex hashes, private IPs) and is safe to
+run in CI:
+
+```bash
+./scripts/audit-secrets.sh   # -> "audit OK"
 ```
 
 ## Roadmap
