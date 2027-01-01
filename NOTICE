@@ -1,0 +1,13 @@
+htp-embed
+Copyright 2027 the htp-embed authors
+
+This product includes software developed as part of the LiteRT-LM project
+(https://github.com/google-ai-edge/litert-lm), Apache License 2.0; the vendored
+C API headers under include/litert-lm/c/ originate from that repository.
+
+The repository does NOT distribute:
+  - Qualcomm QNN / fastRPC runtime libraries (extracted from the Google AI Edge
+    Gallery APK by scripts/extract-libs.sh, md5-pinned)
+  - libcdsprpc.so (copied from the target device's own /vendor/lib64)
+  - model files (fetched by scripts/setup-model.sh, md5-pinned)
+Each retains its own copyright and license from its upstream distributor.
