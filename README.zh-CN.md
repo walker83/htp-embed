@@ -7,6 +7,10 @@
 EmbeddingGemma-2 模型本身多语种（100+ 语言），中文/英文/中英混排在同一索引下直接检索——
 服务端对语言零假设，UTF-8 原样进引擎。
 
+**这一切的落点**——端侧个人知识库全栈：文档 → NPU embedding（10ms/块）→ 同机向量库
+→ 本地 AI 助手 20ms 检索，数据物理上不出手机。详述：
+[docs/business-scenarios.md](docs/business-scenarios.md)。
+
 `htp-embed` 把 LiteRT-LM 的 `.litertlm` 模型（EmbeddingGemma，SM8650/HTP-v75 预编译）
 挂成 Android 设备上的常驻 HTTP 服务：讲 OpenAI `/v1/embeddings` 方言（input 支持字符串或
 数组、`encoding_format: float|base64`），HTTP keep-alive，单请求最多 1024 条批量，超长输入
@@ -122,7 +126,7 @@ include/litert-lm/c/     LiteRT-LM C API 头文件（Apache-2.0，来自 google-
 scripts/                 资产准备（md5 锚定）、示例客户端、密钥审计
 packaging/               服务管理脚本 + runit run 模板
 bench/                   时延/一致性基准（上面数字的出处）
-docs/                    unsigned-PD 原理、基准对比、支持机型
+docs/                    unsigned-PD 原理、基准对比、支持机型、业务场景
 ```
 
 ## 安全

@@ -7,6 +7,11 @@
 Multilingual by model: EmbeddingGemma-2 handles 中文 / English / mixed text in one index —
 the server itself is language-agnostic UTF-8 passthrough.
 
+**The point of all this** — a fully-local personal knowledge-base stack: documents → NPU
+embedding (10 ms/chunk) → vector store on the same device → 20 ms retrieval for your local
+AI assistant. Data physically never leaves the phone. Details:
+[docs/business-scenarios.md](docs/business-scenarios.md).
+
 `htp-embed` hosts a LiteRT-LM `.litertlm` embedding model (Google EmbeddingGemma, SM8650/HTP-v75
 pre-compiled) as a long-lived HTTP service on an Android device. It speaks the OpenAI
 `/v1/embeddings` dialect (string or array input, `encoding_format: float|base64`), keeps
@@ -129,7 +134,7 @@ include/litert-lm/c/     LiteRT-LM C API headers (Apache-2.0, from google-ai-edg
 scripts/                 asset setup with md5 pins, example client, secret audit
 packaging/               service manager + runit run script
 bench/                   latency/consistency benchmark used for the numbers above
-docs/                    unsigned-PD write-up, benchmarks, supported devices
+docs/                    unsigned-PD write-up, benchmarks, supported devices, business scenarios
 ```
 
 ## Security
